@@ -17,7 +17,6 @@ int main(int argc, char** argv){
     memset(&server_sockaddr, 0, sizeof(struct sockaddr_un));
     server_sockaddr.sun_family = AF_UNIX;
     strncpy(server_sockaddr.sun_path, "/tmp/my_socket", sizeof(server_sockaddr.sun_path) -1);
-    printf("sockaddr_un.sun_family: %d\n", server_sockaddr.sun_family);
     printf("sockaddr_un.sun_path: %s\n", server_sockaddr.sun_path);
 
     if(bind(sockfd, (struct sockaddr*)&server_sockaddr, sizeof(struct sockaddr_un)) == -1) {
@@ -34,20 +33,26 @@ int main(int argc, char** argv){
         exit(EXIT_FAILURE);
     }
 
-    int client_sockfd = accept(sockfd, NULL, NULL);
-    if (client_sockfd == -1) {
-        perror("accept");
-        exit(EXIT_FAILURE);
+    while(true){
+        int client_sockfd = accept(sockfd, NULL, NULL);
+        if (client_sockfd == -1) {
+            perror("accept");
+            exit(EXIT_FAILURE);
+        }
+
+        char buffer[256];
+        ssize_t n = read(client_sockfd, buffer, sizeof(buffer));
+        if(n == -1){
+            perror("read");
+            exit(EXIT_FAILURE);
+        }
+
+        if(n > 0){
+            printf("Bytes Read: %ld\n", n);
+            printf("Received: %.*s\n", n, buffer);
+        }
     }
 
-    char buffer[256];
-    ssize_t n = read(client_sockfd, buffer, sizeof(buffer));
-    if(n == -1){
-        perror("read");
-        exit(EXIT_FAILURE);
-    }
-
-    printf("Received: %s\n", buffer);
     close(sockfd);
     unlink(server_sockaddr.sun_path);
 

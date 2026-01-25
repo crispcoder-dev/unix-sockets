@@ -24,7 +24,7 @@ int main(int argc, char**argv){
     }
 
 
-    char *message = "Hello, Server!";
+    char *message = "Hello, Server!\0";
     if(write(sockfd, message, strlen(message)) == -1){
         perror("write");
         exit(EXIT_FAILURE);
