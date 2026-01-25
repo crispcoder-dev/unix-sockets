@@ -33,23 +33,34 @@ int main(int argc, char** argv){
         exit(EXIT_FAILURE);
     }
 
+    char buffer[256];
     while(true){
         int client_sockfd = accept(sockfd, NULL, NULL);
         if (client_sockfd == -1) {
             perror("accept");
-            exit(EXIT_FAILURE);
+            break;
         }
 
-        char buffer[256];
         ssize_t n = read(client_sockfd, buffer, sizeof(buffer));
         if(n == -1){
             perror("read");
-            exit(EXIT_FAILURE);
+            break;
         }
 
         if(n > 0){
             printf("Bytes Read: %ld\n", n);
             printf("Received: %.*s\n", n, buffer);
+
+            char *message = "Hello, Client! I received: \0";
+            if(write(client_sockfd, message, strlen(message)) == -1){
+                perror("write");
+                break;
+            }
+
+            if(write(client_sockfd, buffer, n) == -1){
+                perror("write");
+                break;
+            }
         }
     }
 
@@ -58,5 +69,4 @@ int main(int argc, char** argv){
 
     return 0;
 }
-
 

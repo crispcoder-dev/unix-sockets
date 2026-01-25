@@ -20,6 +20,8 @@ int main(int argc, char**argv){
 
     if (connect(sockfd, (struct sockaddr *)&client_addr, sizeof(struct sockaddr_un)) == -1) {
         perror("connect");
+        close(sockfd);
+        unlink(client_addr.sun_path);
         exit(EXIT_FAILURE);
     }
 
@@ -27,10 +29,28 @@ int main(int argc, char**argv){
     char *message = "Hello, Server!\0";
     if(write(sockfd, message, strlen(message)) == -1){
         perror("write");
+        close(sockfd);
+        unlink(client_addr.sun_path);
         exit(EXIT_FAILURE);
     }
 
+    char buffer[256];
+    while(true){
+        ssize_t n = read(sockfd, buffer, sizeof(buffer));
+        if(n == -1){
+            perror("read");
+            break;
+        }
+
+        if(n > 0){
+            printf("Bytes Read: %ld\n", n);
+            printf("Received: %.*s\n", n, buffer);
+            break;
+        }
+    }
+
     close(sockfd);
+    unlink(client_addr.sun_path);
 
     return 0;
 }
