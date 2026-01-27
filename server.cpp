@@ -6,36 +6,40 @@
 
 int main(int argc, char** argv){
 
-    int sockfd = socket(AF_UNIX, SOCK_STREAM, 0);
-    if(sockfd == -1){
+    // create socket file descriptor
+    int server_sockfd = socket(AF_UNIX, SOCK_STREAM, 0);
+    if(server_sockfd == -1){
         perror("socket");
         exit(EXIT_FAILURE);
     }
-    printf("sockfd: %d\n", sockfd);
 
+    // Define socket address
     struct sockaddr_un server_sockaddr;
     memset(&server_sockaddr, 0, sizeof(struct sockaddr_un));
     server_sockaddr.sun_family = AF_UNIX;
     strncpy(server_sockaddr.sun_path, "/tmp/my_socket", sizeof(server_sockaddr.sun_path) -1);
-    printf("sockaddr_un.sun_path: %s\n", server_sockaddr.sun_path);
+    unlink(server_sockaddr.sun_path);
 
-    if(bind(sockfd, (struct sockaddr*)&server_sockaddr, sizeof(struct sockaddr_un)) == -1) {
+    // bind address to socket file descriptor
+    if(bind(server_sockfd, (struct sockaddr*)&server_sockaddr, sizeof(struct sockaddr_un)) == -1) {
         perror("bind");
-        close(sockfd);
+        close(server_sockfd);
         unlink(server_sockaddr.sun_path);
         exit(EXIT_FAILURE);
     }
 
-    if (listen(sockfd, 5) == -1) {
+    // listen for connections
+    if (listen(server_sockfd, 5) == -1) {
         perror("listen");
-        close(sockfd);
+        close(server_sockfd);
         unlink(server_sockaddr.sun_path);
         exit(EXIT_FAILURE);
     }
 
+    // Continuously accept new connections and echo responses
     char buffer[256];
     while(true){
-        int client_sockfd = accept(sockfd, NULL, NULL);
+        int client_sockfd = accept(server_sockfd, NULL, NULL);
         if (client_sockfd == -1) {
             perror("accept");
             break;
@@ -61,12 +65,13 @@ int main(int argc, char** argv){
                 perror("write");
                 break;
             }
+            close(client_sockfd);
         }
     }
 
-    close(sockfd);
+    // Close the server socket and release the file descriptor
+    close(server_sockfd);
     unlink(server_sockaddr.sun_path);
-
     return 0;
 }
 

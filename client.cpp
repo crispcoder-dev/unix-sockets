@@ -50,7 +50,5 @@ int main(int argc, char**argv){
     }
 
     close(sockfd);
-    unlink(client_addr.sun_path);
-
     return 0;
 }
