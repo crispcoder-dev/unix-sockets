@@ -1,15 +1,15 @@
-create_target() {
-    if [ ! -e target ]; then
-        mkdir target
+create_build() {
+    if [ ! -e build ]; then
+        mkdir build
     fi
 }
 
 compile() {
-    g++ -std=c++11 server.cpp -o server
-    mv server target/server
-    g++ -std=c++11 client.cpp -o client
-    mv client target/client
+    g++ -std=c++11 server.cpp -o server || exit 1
+    mv server build/server
+    g++ -std=c++11 client.cpp -o client || exit 1
+    mv client build/client
 }
 
-create_target
+create_build
 compile
